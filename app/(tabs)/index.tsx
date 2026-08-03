@@ -15,13 +15,16 @@ import { NativePlayer } from '@/components/match/NativePlayer';
 import { MatchHeader } from '@/components/match/MatchHeader';
 import { ChatContainer } from '@/components/chat/ChatContainer';
 import { LiveBadge } from '@/components/match/LiveBadge';
+import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { AdBanner } from '@/services/ad.service';
 import { useLiveMatch } from '@/hooks/useLiveMatch';
 import { useChat } from '@/hooks/useChat';
 import { useAnonymousFan } from '@/hooks/useAnonymousFan';
+import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { AppColors, FontFamily, FontSize, Spacing } from '@/constants/theme';
 
 export default function LiveScreen() {
+  const { isOnline } = useNetworkStatus();
   const { match, isLoading: matchLoading, error: matchError, refetch } = useLiveMatch();
   const { fanId, fanName, isLoading: fanLoading, isMuted, isBanned } = useAnonymousFan();
   const {
@@ -34,12 +37,13 @@ export default function LiveScreen() {
   } = useChat(match?.id ?? null, fanId, fanName);
 
   const isLoading = matchLoading || fanLoading;
-  const chatDisabled = isMuted || isBanned || !match;
+  const chatDisabled = isMuted || isBanned || !match || !isOnline;
 
   // ─── Loading State ─────────────────────────────────────
   if (isLoading) {
     return (
       <Screen edges={['top']}>
+        <OfflineBanner visible={!isOnline} />
         <Header />
         <LoadingState message="Finding live matches..." />
       </Screen>
@@ -79,6 +83,7 @@ export default function LiveScreen() {
   // ─── Live Match Experience ─────────────────────────────
   return (
     <Screen edges={['top']}>
+      <OfflineBanner visible={!isOnline} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

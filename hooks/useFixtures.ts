@@ -5,8 +5,17 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Match } from '@/types/match';
 import { getUpcomingMatches, getRecentMatches } from '@/services/matches.service';
+
+const FIXTURES_CACHE_KEY = '@fanzone:cached_fixtures';
+
+interface CachedFixtures {
+  upcoming: Match[];
+  recent: Match[];
+  timestamp: number;
+}
 
 interface UseFixturesResult {
   upcoming: Match[];
@@ -22,6 +31,27 @@ export function useFixtures(): UseFixturesResult {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Load from local storage cache initially
+  useEffect(() => {
+    async function loadCache() {
+      try {
+        const cached = await AsyncStorage.getItem(FIXTURES_CACHE_KEY);
+        if (cached) {
+          const parsed: CachedFixtures = JSON.parse(cached);
+          if (parsed.upcoming && parsed.recent) {
+            setUpcoming(parsed.upcoming);
+            setRecent(parsed.recent);
+            setIsLoading(false);
+          }
+        }
+      } catch {
+        // Ignore cache read error
+      }
+    }
+
+    loadCache();
+  }, []);
+
   const fetchFixtures = useCallback(async () => {
     try {
       setError(null);
@@ -34,12 +64,23 @@ export function useFixtures(): UseFixturesResult {
 
       setUpcoming(upcomingData);
       setRecent(recentData);
+
+      // Persist to local storage cache
+      const cachePayload: CachedFixtures = {
+        upcoming: upcomingData,
+        recent: recentData,
+        timestamp: Date.now(),
+      };
+      AsyncStorage.setItem(FIXTURES_CACHE_KEY, JSON.stringify(cachePayload)).catch(() => {});
     } catch {
-      setError('Failed to load fixtures');
+      // If network fails but we have cached data, don't show hard error
+      if (upcoming.length === 0 && recent.length === 0) {
+        setError('Failed to load fixtures');
+      }
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [upcoming.length, recent.length]);
 
   useEffect(() => {
     fetchFixtures();

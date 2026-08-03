@@ -28,13 +28,13 @@ export function useNetworkStatus(): UseNetworkStatusResult {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-      const response = await fetch('https://httpbin.org/status/200', {
-        method: 'HEAD',
+      const response = await fetch('https://clients3.google.com/generate_204', {
+        method: 'GET',
         signal: controller.signal,
       });
 
       clearTimeout(timeoutId);
-      setIsOnline(response.ok);
+      setIsOnline(response.status === 204 || response.ok);
     } catch {
       setIsOnline(false);
     } finally {

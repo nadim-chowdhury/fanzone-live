@@ -11,8 +11,10 @@ import { LoadingState } from '@/components/ui/LoadingState';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { FixtureCard } from '@/components/fixtures/FixtureCard';
+import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { AdBanner } from '@/services/ad.service';
 import { useFixtures } from '@/hooks/useFixtures';
+import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { formatDayGroup } from '@/utils/date';
 import type { Match } from '@/types/match';
 import { AppColors, FontFamily, FontSize, Spacing } from '@/constants/theme';
@@ -23,6 +25,7 @@ interface FixtureSection {
 }
 
 export default function FixturesScreen() {
+  const { isOnline } = useNetworkStatus();
   const { upcoming, recent, isLoading, error, refetch } = useFixtures();
 
   // Build sections for SectionList
@@ -50,6 +53,7 @@ export default function FixturesScreen() {
   if (isLoading) {
     return (
       <Screen edges={['top']}>
+        <OfflineBanner visible={!isOnline} />
         <Header />
         <LoadingState message="Loading fixtures..." />
       </Screen>
@@ -60,6 +64,7 @@ export default function FixturesScreen() {
   if (error) {
     return (
       <Screen edges={['top']}>
+        <OfflineBanner visible={!isOnline} />
         <Header />
         <ErrorState title="Failed to load fixtures" message={error} onRetry={refetch} />
       </Screen>
@@ -70,6 +75,7 @@ export default function FixturesScreen() {
   if (sections.length === 0) {
     return (
       <Screen edges={['top']}>
+        <OfflineBanner visible={!isOnline} />
         <Header />
         <EmptyState
           icon="📅"
@@ -85,6 +91,7 @@ export default function FixturesScreen() {
   // ─── Fixtures List ─────────────────────────────────────
   return (
     <Screen edges={['top']}>
+      <OfflineBanner visible={!isOnline} />
       <Header />
       <SectionList
         sections={sections}

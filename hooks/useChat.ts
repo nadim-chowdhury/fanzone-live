@@ -89,7 +89,23 @@ export function useChat(matchId: string | null, fanId: string, fanName: string):
     if (validationError) return validationError;
     if (checkRateLimit()) return 'Slow down! Too many messages.';
 
+    // Create optimistic message
+    const tempId = `temp-${Date.now()}-${Math.random()}`;
+    const tempMessage: ChatMessage = {
+      id: tempId,
+      matchId,
+      fanId,
+      fanName,
+      message: sanitized,
+      messageType: 'text',
+      isDeleted: false,
+      createdAt: new Date().toISOString(),
+    };
+
+    knownMessageIds.current.add(tempId);
+    setMessages((prev) => [...prev, tempMessage]);
     setIsSending(true);
+
     try {
       const result = await sendMessage({
         matchId,
@@ -99,10 +115,22 @@ export function useChat(matchId: string | null, fanId: string, fanName: string):
         messageType: 'text',
       });
 
-      if (!result) return 'Failed to send message';
+      if (!result) {
+        // Rollback on failure
+        setMessages((prev) => prev.filter((m) => m.id !== tempId));
+        knownMessageIds.current.delete(tempId);
+        return 'Failed to send message';
+      }
+
+      // Replace temp message with server response
+      knownMessageIds.current.add(result.id);
+      setMessages((prev) => prev.map((m) => (m.id === tempId ? result : m)));
       messageTimestamps.current.push(Date.now());
       return null; // null = success
     } catch {
+      // Rollback on failure
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
+      knownMessageIds.current.delete(tempId);
       return 'Failed to send message';
     } finally {
       setIsSending(false);
@@ -113,6 +141,22 @@ export function useChat(matchId: string | null, fanId: string, fanName: string):
     if (!matchId) return 'No active match';
     if (checkRateLimit()) return 'Slow down!';
 
+    // Create optimistic reaction message
+    const tempId = `temp-${Date.now()}-${Math.random()}`;
+    const tempMessage: ChatMessage = {
+      id: tempId,
+      matchId,
+      fanId,
+      fanName,
+      message: emoji,
+      messageType: 'reaction',
+      isDeleted: false,
+      createdAt: new Date().toISOString(),
+    };
+
+    knownMessageIds.current.add(tempId);
+    setMessages((prev) => [...prev, tempMessage]);
+
     try {
       const result = await sendMessage({
         matchId,
@@ -122,10 +166,22 @@ export function useChat(matchId: string | null, fanId: string, fanName: string):
         messageType: 'reaction',
       });
 
-      if (!result) return 'Failed to send reaction';
+      if (!result) {
+        // Rollback on failure
+        setMessages((prev) => prev.filter((m) => m.id !== tempId));
+        knownMessageIds.current.delete(tempId);
+        return 'Failed to send reaction';
+      }
+
+      // Replace temp message with server response
+      knownMessageIds.current.add(result.id);
+      setMessages((prev) => prev.map((m) => (m.id === tempId ? result : m)));
       messageTimestamps.current.push(Date.now());
       return null;
     } catch {
+      // Rollback on failure
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
+      knownMessageIds.current.delete(tempId);
       return 'Failed to send reaction';
     }
   }, [matchId, fanId, fanName, checkRateLimit]);

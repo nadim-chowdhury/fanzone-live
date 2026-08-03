@@ -9,9 +9,8 @@ export const AppConfig = {
   appName: 'FanZone Live',
 
   // ─── Supabase ──────────────────────────────────────────
-  // Replace with your actual Supabase project credentials
-  supabaseUrl: 'YOUR_SUPABASE_URL',
-  supabaseAnonKey: 'YOUR_SUPABASE_ANON_KEY',
+  supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL || 'YOUR_SUPABASE_URL',
+  supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'YOUR_SUPABASE_ANON_KEY',
 
   // ─── Chat ──────────────────────────────────────────────
   chat: {
@@ -24,9 +23,9 @@ export const AppConfig = {
   // ─── Ads (Adsterra) ───────────────────────────────────
   ads: {
     enabled: true,
-    bannerPlacementId: '',
-    interstitialPlacementId: '',
-    socialBarPlacementId: '',
+    bannerPlacementId: process.env.EXPO_PUBLIC_ADSTERRA_BANNER_ID || '',
+    interstitialPlacementId: process.env.EXPO_PUBLIC_ADSTERRA_INTERSTITIAL_ID || '',
+    socialBarPlacementId: process.env.EXPO_PUBLIC_ADSTERRA_SOCIAL_BAR_ID || '',
     interstitialCooldownMs: 300_000, // 5 min between interstitials
     showAfterSessionMs: 60_000,      // Social bar after 60s
   },
