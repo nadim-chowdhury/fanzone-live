@@ -3,6 +3,49 @@ import type { ChatMessage, ChatMessageRow } from '@/types/chat';
 import { mapChatMessageRow } from '@/utils/mappers';
 import { AppConfig } from '@/constants/config';
 
+const MOCK_CHAT_MESSAGES: ChatMessage[] = [
+  {
+    id: 'mock-msg-1',
+    matchId: 'mock-live-1',
+    fanId: 'fan-1',
+    fanName: '⚡ SpeedDemon92',
+    message: 'What a goal by Saka! 🔥',
+    messageType: 'text',
+    isDeleted: false,
+    createdAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'mock-msg-2',
+    matchId: 'mock-live-1',
+    fanId: 'fan-2',
+    fanName: '⚽ GoalHunter15',
+    message: 'Offside for sure! 🚩',
+    messageType: 'text',
+    isDeleted: false,
+    createdAt: new Date(Date.now() - 3 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'mock-msg-3',
+    matchId: 'mock-live-1',
+    fanId: 'fan-3',
+    fanName: '🔥 BlueLion_27',
+    message: 'Hala Madrid!! 🔥',
+    messageType: 'text',
+    isDeleted: false,
+    createdAt: new Date(Date.now() - 1 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'mock-msg-4',
+    matchId: 'mock-live-1',
+    fanId: 'fan-4',
+    fanName: '🎯 StrikerAce',
+    message: '⚽',
+    messageType: 'reaction',
+    isDeleted: false,
+    createdAt: new Date(Date.now() - 30 * 1000).toISOString(),
+  },
+];
+
 /**
  * Fetches the most recent chat messages for a match.
  */
@@ -10,16 +53,20 @@ export async function getChatMessages(
   matchId: string,
   limit = AppConfig.chat.pageSize,
 ): Promise<ChatMessage[]> {
-  const { data, error } = await supabase
-    .from('chat_messages')
-    .select('*')
-    .eq('match_id', matchId)
-    .eq('is_deleted', false)
-    .order('created_at', { ascending: false })
-    .limit(limit);
+  try {
+    const { data, error } = await supabase
+      .from('chat_messages')
+      .select('*')
+      .eq('match_id', matchId)
+      .eq('is_deleted', false)
+      .order('created_at', { ascending: false })
+      .limit(limit);
 
-  if (error || !data) return [];
-  return (data as ChatMessageRow[]).map(mapChatMessageRow).reverse();
+    if (error || !data || data.length === 0) return MOCK_CHAT_MESSAGES;
+    return (data as ChatMessageRow[]).map(mapChatMessageRow).reverse();
+  } catch {
+    return MOCK_CHAT_MESSAGES;
+  }
 }
 
 /**

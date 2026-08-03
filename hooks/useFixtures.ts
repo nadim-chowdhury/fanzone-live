@@ -5,6 +5,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
+import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Match } from '@/types/match';
 import { getUpcomingMatches, getRecentMatches } from '@/services/matches.service';
@@ -34,6 +35,7 @@ export function useFixtures(): UseFixturesResult {
   // Load from local storage cache initially
   useEffect(() => {
     async function loadCache() {
+      if (Platform.OS === 'web' && typeof window === 'undefined') return;
       try {
         const cached = await AsyncStorage.getItem(FIXTURES_CACHE_KEY);
         if (cached) {

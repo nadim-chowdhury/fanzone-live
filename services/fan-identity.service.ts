@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 import { supabase } from '@/services/supabase';
@@ -18,6 +19,10 @@ interface FanIdentity {
  * Persists across sessions via AsyncStorage.
  */
 export async function getOrCreateFanIdentity(): Promise<FanIdentity> {
+  if (Platform.OS === 'web' && typeof window === 'undefined') {
+    return { id: 'ssr-fan', displayName: 'Fan' };
+  }
+
   // Check local storage first
   const [storedId, storedName] = await Promise.all([
     AsyncStorage.getItem(FAN_ID_KEY),
