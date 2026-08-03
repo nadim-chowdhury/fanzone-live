@@ -27,7 +27,7 @@ export interface ExternalFixtureRaw {
 export function normalizeFixture(raw: ExternalFixtureRaw): Partial<Match> {
   return {
     id: raw.idEvent || `ext-${Date.now()}`,
-    sport: 'Football',
+    sport: 'football',
     league: raw.strLeague || 'General',
     teamA: raw.strHomeTeam || 'Team A',
     teamB: raw.strAwayTeam || 'Team B',

@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { StyleSheet, View, Pressable, Animated, type ViewStyle, type StyleProp } from 'react-native';
-import { AppColors, Radius, Shadow, Duration } from '@/constants/theme';
+import { AppColors, Radius, Shadow, Duration, Spacing } from '@/constants/theme';
 
 interface CardProps {
   children: React.ReactNode;
